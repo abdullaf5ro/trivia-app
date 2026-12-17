@@ -7,13 +7,14 @@ type Props = {
   t: Strings;
   rtl?: boolean;
   onPick: (category: Category) => void;
+  onPickAi: () => void;
   onChangeLanguage: () => void;
   userEmail?: string;
   onSignOut: () => void;
 };
 
 // Shown after login, and again from "Change category" on the result screen.
-export default function CategoryPicker({ t, rtl = false, onPick, onChangeLanguage, userEmail, onSignOut }: Props) {
+export default function CategoryPicker({ t, rtl = false, onPick, onPickAi, onChangeLanguage, userEmail, onSignOut }: Props) {
   const options: { id: Category; label: string }[] = [
     { id: 'sports', label: t.categorySports },
     { id: 'history', label: t.categoryHistory },
@@ -36,6 +37,14 @@ export default function CategoryPicker({ t, rtl = false, onPick, onChangeLanguag
           <Text style={[styles.buttonLabel, rtl && styles.rtl]}>{option.label}</Text>
         </Pressable>
       ))}
+
+      <Pressable
+        onPress={onPickAi}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      >
+        <Text style={[styles.buttonLabel, rtl && styles.rtl]}>{t.aiMode}</Text>
+      </Pressable>
 
       <Pressable
         onPress={onChangeLanguage}

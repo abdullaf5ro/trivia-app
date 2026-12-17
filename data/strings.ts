@@ -50,7 +50,20 @@ export type Strings = {
   verdictGreat: string;
   verdictGood: string;
   verdictTough: string;
+  aiMode: string;
+  aiTitle: string;
+  aiTopicLabel: string;
+  aiTopicPlaceholder: string;
+  aiQuizMe: string;
+  aiWriting: string;
+  aiErrorTitle: string;
+  aiStatusCode: (code: number) => string;
+  aiErrors: Record<AiErrorKind, string>;
+  aiBack: string;
 };
+
+// Why the AI could not give us questions. The message for each kind is in `strings`.
+export type AiErrorKind = 'no-key' | 'auth' | 'rate' | 'network' | 'timeout' | 'server' | 'bad-reply';
 
 export const strings: Record<Lang, Strings> = {
   en: {
@@ -101,6 +114,24 @@ export const strings: Record<Lang, Strings> = {
     verdictGreat: 'Great match!',
     verdictGood: 'Good effort!',
     verdictTough: 'Tough day on the pitch.',
+    aiMode: 'AI mode',
+    aiTitle: 'Pick any topic',
+    aiTopicLabel: 'Topic',
+    aiTopicPlaceholder: 'e.g. Cooking, Space, Tennis',
+    aiQuizMe: 'Quiz me',
+    aiWriting: 'Writing your questions...',
+    aiErrorTitle: "Couldn't write your questions",
+    aiStatusCode: (code) => `Status code: ${code}`,
+    aiErrors: {
+      'no-key': 'The AI key is missing. Add EXPO_PUBLIC_OPENROUTER_API_KEY to .env, then restart Expo.',
+      auth: 'The AI key was not accepted. Check EXPO_PUBLIC_OPENROUTER_API_KEY in .env, then restart Expo.',
+      rate: 'The free AI model is busy right now. Wait a moment and try again.',
+      network: 'No internet connection. Check your Wi-Fi or mobile data.',
+      timeout: 'The AI took too long to answer. Try again.',
+      server: 'The AI service had a problem. Try again in a moment.',
+      'bad-reply': 'The AI sent back questions we could not read. Try again.',
+    },
+    aiBack: 'Back to categories',
   },
   ar: {
     loginTitle: 'سجّل الدخول لتلعب',
@@ -150,5 +181,23 @@ export const strings: Record<Lang, Strings> = {
     verdictGreat: 'أداء رائع!',
     verdictGood: 'محاولة جيدة!',
     verdictTough: 'يوم صعب على أرض الملعب.',
+    aiMode: 'وضع الذكاء الاصطناعي',
+    aiTitle: 'اختر أي موضوع',
+    aiTopicLabel: 'الموضوع',
+    aiTopicPlaceholder: 'مثال: الطبخ، الفضاء، التنس',
+    aiQuizMe: 'اختبرني',
+    aiWriting: 'جاري كتابة أسئلتك...',
+    aiErrorTitle: 'تعذر كتابة أسئلتك',
+    aiStatusCode: (code) => `رمز الحالة: ${code}`,
+    aiErrors: {
+      'no-key': 'مفتاح الذكاء الاصطناعي غير موجود. أضف EXPO_PUBLIC_OPENROUTER_API_KEY إلى ملف .env ثم أعد تشغيل Expo.',
+      auth: 'تم رفض مفتاح الذكاء الاصطناعي. تحقق من EXPO_PUBLIC_OPENROUTER_API_KEY في ملف .env ثم أعد تشغيل Expo.',
+      rate: 'نموذج الذكاء الاصطناعي المجاني مشغول الآن. انتظر قليلاً ثم حاول مرة أخرى.',
+      network: 'لا يوجد اتصال بالإنترنت. تحقق من الواي فاي أو بيانات الجوال.',
+      timeout: 'استغرق الذكاء الاصطناعي وقتاً طويلاً للرد. حاول مرة أخرى.',
+      server: 'واجهت خدمة الذكاء الاصطناعي مشكلة. حاول مرة أخرى بعد قليل.',
+      'bad-reply': 'أرسل الذكاء الاصطناعي أسئلة لم نتمكن من قراءتها. حاول مرة أخرى.',
+    },
+    aiBack: 'العودة إلى الفئات',
   },
 };

@@ -13,7 +13,9 @@ import type { Session } from '@supabase/supabase-js';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { AiError, generateAiQuestions } from './api/openRouter';
 import { fetchSportsQuestions, QuestionsError } from './api/openTriviaDb';
+import AiModePanel from './components/AiModePanel';
 import AnswerButton, { AnswerState } from './components/AnswerButton';
 import CategoryPicker from './components/CategoryPicker';
 import LanguagePicker from './components/LanguagePicker';
@@ -55,6 +57,10 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState<'saving' | 'saved' | 'failed' | undefined>(undefined);
   // Counts game starts, so an old, slow answer can't overwrite a newer game.
   const requestId = useRef(0);
+  // AI mode: on while the player is on the AI screen (no sports/history category is picked).
+  const [aiMode, setAiMode] = useState(false);
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiError, setAiError] = useState<AiError | null>(null);
 
   // Supabase login. authReady is false until we know whether a saved login exists.
   const [session, setSession] = useState<Session | null>(null);
@@ -117,10 +123,40 @@ export default function App() {
     setCategory(null);
   }
 
+  // Open the AI mode screen (type a topic). No Supabase save for AI games.
+  function pickAi() {
+    setAiMode(true);
+    setAiError(null);
+  }
+
+  // Ask the AI for 5 questions about a topic, then start the game.
+  async function startAiGame(topic: string) {
+    const id = ++requestId.current;
+    setAiTopic(topic);
+    setLoading(true);
+    setAiError(null);
+    setRounds([]);
+    setIndex(0);
+    setScore(0);
+    setPicked(null);
+    setFinished(false);
+    setSaveStatus(undefined);
+    try {
+      const questions = await generateAiQuestions(topic, lang ?? 'en');
+      if (id === requestId.current) setRounds(buildRounds(questions));
+    } catch (e) {
+      if (id === requestId.current) setAiError(e instanceof AiError ? e : new AiError('server'));
+    } finally {
+      if (id === requestId.current) setLoading(false);
+    }
+  }
+
   // Back to the category picker, keeping the language. Cancels any request still in flight.
   function changeCategory() {
     ++requestId.current;
     setCategory(null);
+    setAiMode(false);
+    setAiError(null);
     setLoading(false);
     setError(null);
     setRounds([]);
@@ -136,6 +172,8 @@ export default function App() {
     ++requestId.current;
     setLang(null);
     setCategory(null);
+    setAiMode(false);
+    setAiError(null);
     setLoading(false);
     setError(null);
     setRounds([]);
@@ -179,7 +217,8 @@ export default function App() {
   }
 
   function handlePlayAgain() {
-    if (lang && category) startGame(lang, category); // new game, same language and category
+    if (aiMode) startAiGame(aiTopic); // new AI game, same topic
+    else if (lang && category) startGame(lang, category); // new game, same language and category
   }
 
   function stateFor(answer: string): AnswerState {
@@ -205,14 +244,26 @@ export default function App() {
             </View>
           ) : session === null ? (
             <LoginForm t={t} rtl={rtl} onChangeLanguage={changeLanguage} />
-          ) : category === null ? (
+          ) : category === null && !aiMode ? (
             <CategoryPicker
               t={t}
               rtl={rtl}
               onPick={(chosen) => startGame(lang, chosen)}
+              onPickAi={pickAi}
               onChangeLanguage={changeLanguage}
               userEmail={session.user.email}
               onSignOut={signOut}
+            />
+          ) : aiMode && !round ? (
+            <AiModePanel
+              t={t}
+              rtl={rtl}
+              face={loading ? 'loading' : aiError ? 'error' : 'form'}
+              errorKind={aiError?.kind}
+              errorStatus={aiError?.status}
+              onQuizMe={startAiGame}
+              onRetry={() => startAiGame(aiTopic)}
+              onBack={changeCategory}
             />
           ) : loading || error || !round ? (
             <View style={styles.statusWrap}>
@@ -235,7 +286,9 @@ export default function App() {
               </View>
               {!loading && (
                 <Pressable
-                  onPress={() => startGame(lang, category)}
+                  onPress={() => {
+                    if (lang && category) startGame(lang, category);
+                  }}
                   accessibilityRole="button"
                   style={({ pressed }) => [styles.next, pressed && styles.nextPressed]}
                 >
