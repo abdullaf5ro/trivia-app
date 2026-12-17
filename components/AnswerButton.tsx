@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import type { Strings } from '../data/strings';
 import { colors } from '../theme';
 
 // idle: not answered yet. correct: the right answer (shown after any pick).
@@ -10,10 +11,12 @@ type Props = {
   label: string;
   state: AnswerState;
   disabled: boolean;
+  t: Strings;
+  rtl?: boolean;
   onPress: () => void;
 };
 
-export default function AnswerButton({ label, state, disabled, onPress }: Props) {
+export default function AnswerButton({ label, state, disabled, t, rtl = false, onPress }: Props) {
   const filled = state === 'correct' || state === 'wrong';
 
   return (
@@ -23,7 +26,7 @@ export default function AnswerButton({ label, state, disabled, onPress }: Props)
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       accessibilityLabel={
-        state === 'correct' ? `${label}, correct answer` : state === 'wrong' ? `${label}, wrong` : label
+        state === 'correct' ? `${label}${t.correctAnswerA11y}` : state === 'wrong' ? `${label}${t.wrongA11y}` : label
       }
       style={({ pressed }) => [
         styles.button,
@@ -33,7 +36,7 @@ export default function AnswerButton({ label, state, disabled, onPress }: Props)
         pressed && !disabled && styles.pressed,
       ]}
     >
-      <Text style={[styles.label, filled && styles.labelOnColor]}>{label}</Text>
+      <Text style={[styles.label, filled && styles.labelOnColor, rtl && styles.rtl]}>{label}</Text>
     </Pressable>
   );
 }
@@ -71,5 +74,8 @@ const styles = StyleSheet.create({
   },
   labelOnColor: {
     color: colors.onPitch,
+  },
+  rtl: {
+    writingDirection: 'rtl',
   },
 });

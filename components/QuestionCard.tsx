@@ -5,13 +5,14 @@ import { colors } from '../theme';
 type Props = {
   category: string;
   question: string;
+  rtl?: boolean;
 };
 
-export default function QuestionCard({ category, question }: Props) {
+export default function QuestionCard({ category, question, rtl = false }: Props) {
   return (
     <View style={styles.card}>
-      <Text style={styles.category}>{category.toUpperCase()}</Text>
-      <Text style={styles.question} accessibilityRole="header">
+      <Text style={[styles.category, rtl && styles.rtl]}>{category.toUpperCase()}</Text>
+      <Text style={[styles.question, rtl && styles.rtl]} accessibilityRole="header">
         {question}
       </Text>
     </View>
@@ -38,5 +39,10 @@ const styles = StyleSheet.create({
     lineHeight: 31,
     fontWeight: '800',
     color: colors.text,
+  },
+  // Arabic reads right to left: right-align and set the direction explicitly.
+  rtl: {
+    textAlign: 'right',
+    writingDirection: 'rtl',
   },
 });
